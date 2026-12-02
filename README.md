@@ -8,6 +8,7 @@ A WordPress rebuild of The Schneider Team's Korean real-estate site. It keeps ev
 |---|---|
 | **Live preview (static, view-only)** | https://i-redspector.github.io/techpulsekorea/ |
 | **Slideshow samples** | https://i-redspector.github.io/techpulsekorea/slideshow-samples/ |
+| **Upload-ready zips** | [`dist/naejip.zip`](dist/naejip.zip) (theme) · [`dist/naejip-core.zip`](dist/naejip-core.zip) (plugin + content) |
 | **Install on DreamHost** | [guides/01-install-on-dreamhost.md](guides/01-install-on-dreamhost.md) |
 | **Custom @techpulsekorea.com email** | [guides/02-custom-domain-email.md](guides/02-custom-domain-email.md) |
 | **Upload & edit the site yourself** | [guides/03-editing-and-uploading.md](guides/03-editing-and-uploading.md) |

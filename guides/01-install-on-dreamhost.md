@@ -4,7 +4,7 @@ This guide takes you from an empty DreamHost account to the finished website. It
 
 **What you need**
 - Your DreamHost login (panel.dreamhost.com)
-- Two zip files from this repository's **Releases** page (or built with `scripts/build-zips.sh`):
+- The two zip files in this repository's [`dist/`](../dist) folder (open each file on GitHub and click **Download raw file**):
   - `naejip.zip`: the theme (design)
   - `naejip-core.zip`: the companion plugin (newspaper issues, agents, contact form, and the bundled content and images)
 
