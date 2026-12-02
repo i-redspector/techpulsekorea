@@ -1,0 +1,5 @@
+/* Block-editor typography to match the front end. */
+body { font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-size: 17px; line-height: 1.85; color: #0f1b2c; }
+h1, h2, h3, h4, .editor-post-title__input { font-family: 'Noto Serif KR', Georgia, serif; font-weight: 700; }
+h3 { padding-left: 12px; border-left: 3px solid #1d6cc5; }
+a { color: #1d6cc5; }
