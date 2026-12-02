@@ -79,6 +79,40 @@
 		});
 	}
 
+	/* Tabs (columns hub on home, style studio on samples page) */
+	$$('[role="tablist"]').forEach(function (list) {
+		var root = list.parentElement;
+		var tabs = $$('[data-tab]', list);
+		var panels = $$('[data-panel]', root);
+		if (!tabs.length || !panels.length) { return; }
+		function select(tab, focus) {
+			tabs.forEach(function (t) {
+				var on = t === tab;
+				t.setAttribute('aria-selected', on ? 'true' : 'false');
+				t.tabIndex = on ? 0 : -1;
+				var panel = document.getElementById(t.getAttribute('aria-controls'));
+				if (panel) { panel.hidden = !on; }
+				if (on && panel && window.NJSlider) {
+					$$('[data-isl]', panel).forEach(function (el) { window.NJSlider.init(el); });
+				}
+			});
+			if (focus) { tab.focus(); }
+		}
+		var start = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+		select(start, false);
+		tabs.forEach(function (t, i) {
+			t.addEventListener('click', function () { select(t, false); });
+			t.addEventListener('keydown', function (e) {
+				var k = e.key, j = -1;
+				if (k === 'ArrowRight' || k === 'ArrowDown') { j = (i + 1) % tabs.length; }
+				if (k === 'ArrowLeft' || k === 'ArrowUp') { j = (i - 1 + tabs.length) % tabs.length; }
+				if (k === 'Home') { j = 0; }
+				if (k === 'End') { j = tabs.length - 1; }
+				if (j > -1) { e.preventDefault(); select(tabs[j], true); }
+			});
+		});
+	});
+
 	/* Reveal on scroll */
 	if ('IntersectionObserver' in window && !reduceMotion) {
 		var io = new IntersectionObserver(function (entries) {
@@ -86,7 +120,7 @@
 				if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
 			});
 		}, { rootMargin: '0px 0px -8% 0px' });
-		$$('[data-reveal], .sec-head, .pc, .ag, .issue').forEach(function (el) {
+		$$('[data-reveal], .sechead, .card, .agent, .mag, .svc, .tile').forEach(function (el) {
 			el.classList.add('reveal');
 			io.observe(el);
 		});
@@ -148,12 +182,14 @@
 		});
 	}
 
-	/* Newspaper archive: find by volume + range chips */
+	/* Newspaper archive: find by VOL., range chips, sort */
 	var issues = $('[data-issues]');
 	if (issues) {
-		var items = $$('.issues__grid > li', issues);
+		var grid = $('[data-issue-grid]', issues);
+		var items = $$('li', grid);
 		var chips = $$('[data-range]', issues);
 		var msg = $('[data-issue-msg]', issues);
+		var sortBtn = $('[data-sort]', issues);
 		var applyRange = function (range) {
 			var lo = 0, hi = Infinity;
 			if (range !== 'all') { var p = range.split('-'); lo = +p[0]; hi = +p[1]; }
@@ -166,9 +202,19 @@
 		chips.forEach(function (c) {
 			c.addEventListener('click', function () { applyRange(c.getAttribute('data-range')); });
 		});
+		if (sortBtn) {
+			sortBtn.addEventListener('click', function () {
+				var asc = sortBtn.getAttribute('aria-pressed') !== 'true';
+				sortBtn.setAttribute('aria-pressed', asc ? 'true' : 'false');
+				$('[data-sort-label]', sortBtn).textContent = asc ? '최신 호부터' : '오래된 호부터';
+				items.slice().sort(function (a, b) {
+					return asc ? a.getAttribute('data-vol') - b.getAttribute('data-vol') : b.getAttribute('data-vol') - a.getAttribute('data-vol');
+				}).forEach(function (li) { grid.appendChild(li); });
+			});
+		}
 		var findVol = function (v) {
 			var li = document.getElementById('vol-' + v);
-			if (!li) { msg.textContent = 'VOL. ' + v + ' 은(는) 찾을 수 없습니다.'; return; }
+			if (!li) { msg.textContent = 'VOL. ' + v + '은(는) 아직 없는 호입니다.'; return; }
 			applyRange('all');
 			msg.textContent = '';
 			li.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
