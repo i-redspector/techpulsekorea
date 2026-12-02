@@ -15,11 +15,10 @@ defined( 'ABSPATH' ) || exit;
  */
 function nj_slider_styles() {
 	return array(
-		'coverflow' => 'A. 커버플로우 (Coverflow — 3D)',
-		'cards'     => 'B. 카드 스택 (Card stack)',
-		'reader'    => 'C. 리더 + 썸네일 (Reader + thumbnails)',
-		'filmstrip' => 'D. 필름 스트립 (Auto-scrolling filmstrip)',
-		'flipbook'  => 'E. 플립북 (Page-turn flipbook)',
+		'rack'      => '매거진 랙 (Magazine rack — big cover + shelf)',
+		'flipbook'  => '플립북 (Page-turn flipbook)',
+		'coverflow' => '3D 회전 진열 (3D rotating display)',
+		'cards'     => '카드 덱 (Swipe card deck)',
 	);
 }
 
@@ -29,11 +28,11 @@ function nj_slider_styles() {
  * @return string
  */
 function nj_slider_style() {
-	$style = get_theme_mod( 'nj_slider_style', 'coverflow' );
+	$style = get_theme_mod( 'nj_slider_style', 'rack' );
 	if ( isset( $_GET['slider'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$style = sanitize_key( wp_unslash( $_GET['slider'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 	}
-	return array_key_exists( $style, nj_slider_styles() ) ? $style : 'coverflow';
+	return array_key_exists( $style, nj_slider_styles() ) ? $style : 'rack';
 }
 
 /**
@@ -59,22 +58,22 @@ function nj_mod_defaults() {
 		'address'        => "7925 Jones Branch Dr #4275\nMcLean, VA 22102",
 		'facebook'       => 'https://www.facebook.com/Dwell-Washington-1812718638962932/',
 		'notify'         => '',
-		'region'         => '버지니아 · 메릴랜드 · 워싱턴 D.C. 한인 부동산',
+		'region'         => '버지니아 · 메릴랜드 · 워싱턴 DC',
 		'brand_color'    => '#1d6cc5',
-		'slider_style'   => 'coverflow',
+		'slider_style'   => 'rack',
 		'autoplay'       => 4,
 		'paper_name'     => '내집장만',
-		'paper_kicker'   => '부동산 정보 소식지',
+		'paper_kicker'   => '슈나이더 팀의 무료 부동산 소식지',
 		'paper_line1'    => '부동산 관련 유용하고 실용적인 고급 정보만 가득 모은 신문입니다.',
 		'paper_line2'    => '가까운 한인 식품점 앞에서 무료로 배포되고 있습니다.',
-		'paper_pub'      => '발행 · The Schneider Team',
-		'about_title'    => 'The Schneider Team',
+		'paper_pub'      => '집 사고 팔기 전에 꼭 읽어야 할 이야기',
+		'about_title'    => '고객의 재산을 가장 먼저 생각합니다',
 		'about_lead'     => '저희 슈나이더팀은 현재의 이익보다 미래를 더 소중히 여기는 기업 철학 위에 세워진 한인 부동산팀입니다. 오랜 시간의 누적된 긍정적인 고객 평가와 업계 최고의 실적으로 검증되었으며, 부동산 투자, 중개 및 부동산 개발 사업에 중점을 두고 지금도 속도를 늦추지 않고 매일 성실히 노력하며 정진해가고 있습니다.',
 		'about_text'     => '모든 이익보다 고객의 재산을 가장 최우선이라고 생각하며, 앞으로도 고객이 만족하실때까지 항상 최선을 다하는 모습을 보여드릴것을 약속드립니다.',
 		'years'          => 12,
 		'buy_image'      => 0,
 		'sell_image'     => 0,
-		'cta_title'      => '고객이 만족하실 때까지 항상 최선을 다하겠습니다',
+		'cta_title'      => '집에 관한 고민, 슈나이더 팀과 먼저 이야기해 보세요',
 		'show_agents'    => 1,
 		'show_contact'   => 1,
 	);
@@ -136,7 +135,7 @@ add_action(
 		$add( 'nj_contact', 'email', '대표 이메일 (Email)', 'email' );
 		$add( 'nj_contact', 'address', '주소 (Address)', 'textarea' );
 		$add( 'nj_contact', 'facebook', 'Facebook URL', 'url' );
-		$add( 'nj_contact', 'region', '상단 지역 문구 (Top bar text)' );
+		$add( 'nj_contact', 'region', '서비스 지역 (Service area)' );
 		$add(
 			'nj_contact',
 			'notify',
@@ -161,7 +160,7 @@ add_action(
 			'select',
 			array(
 				'choices'     => nj_slider_styles(),
-				'description' => 'See all styles live on the 슬라이드쇼 샘플 page.',
+				'description' => 'Compare all styles live on the 슬라이드쇼 샘플 page.',
 			)
 		);
 		$add(
@@ -176,11 +175,11 @@ add_action(
 				),
 			)
 		);
-		$add( 'nj_paper', 'paper_name', '제호 (Masthead title)' );
-		$add( 'nj_paper', 'paper_kicker', '제호 위 작은 글씨 (Kicker)' );
+		$add( 'nj_paper', 'paper_name', '소식지 이름 (Newspaper name)' );
+		$add( 'nj_paper', 'paper_kicker', '첫 화면 작은 제목 (Eyebrow)' );
 		$add( 'nj_paper', 'paper_line1', '소개 문구 1' );
 		$add( 'nj_paper', 'paper_line2', '소개 문구 2' );
-		$add( 'nj_paper', 'paper_pub', '발행 문구 (Publisher)' );
+		$add( 'nj_paper', 'paper_pub', '첫 화면 부제 (Hero subtitle)' );
 
 		/* 3. Home sections */
 		$wp->add_section(
@@ -213,13 +212,13 @@ add_action(
 				)
 			);
 		}
-		$add( 'nj_home', 'about_title', 'About 제목' );
+		$add( 'nj_home', 'about_title', '팀 소개 제목 (About headline)' );
 		$add( 'nj_home', 'about_lead', 'About 본문 1', 'textarea' );
 		$add( 'nj_home', 'about_text', 'About 본문 2', 'textarea' );
 		$add( 'nj_home', 'years', '업력 (Years in business)', 'number' );
 		$add( 'nj_home', 'show_agents', '홈에 에이전트 섹션 표시', 'checkbox' );
 		$add( 'nj_home', 'show_contact', '홈에 상담 문의 섹션 표시', 'checkbox' );
-		$add( 'nj_home', 'cta_title', '하단 문구 (Footer headline)', 'textarea' );
+		$add( 'nj_home', 'cta_title', '하단 상담 배너 문구 (Footer banner)', 'textarea' );
 
 		/* 4. Brand colour */
 		$wp->add_section(

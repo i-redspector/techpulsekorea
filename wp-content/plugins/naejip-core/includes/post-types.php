@@ -319,3 +319,11 @@ add_action(
 	},
 	20
 );
+
+/* If the columns page changes, rebuild URL rules on the next request. */
+add_action(
+	'update_option_page_for_posts',
+	function () {
+		delete_option( 'rewrite_rules' );
+	}
+);

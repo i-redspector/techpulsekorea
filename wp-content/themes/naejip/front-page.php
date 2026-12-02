@@ -1,6 +1,6 @@
 <?php
 /**
- * Home page.
+ * Home page — "magazine stand" layout.
  *
  * @package naejip
  */
@@ -14,170 +14,220 @@ if ( function_exists( 'nj_get_issues' ) ) {
 		$latest_vol = (int) get_post_meta( $latest[0]->ID, '_nj_vol', true );
 	}
 }
+$archive = get_post_type_archive_link( 'nj_issue' );
 ?>
 <main id="main">
 
-	<section class="hero" aria-labelledby="nameplate">
+	<!-- 1. Hero: issue stand -->
+	<section class="stand" aria-labelledby="stand-h">
 		<div class="wrap">
-			<div class="np-top">
-				<p class="label"><?php echo esc_html( nj_mod( 'paper_kicker' ) ); ?></p>
-				<p class="label np-top__mid">Washington Metro Korean Real Estate</p>
-				<p class="label num"><?php echo $latest_vol ? esc_html( 'VOL. ' . $latest_vol . ' · ' ) : ''; ?>무료 배포</p>
-			</div>
-			<div class="rule rule--double"></div>
-			<h1 class="nameplate serif" id="nameplate"><?php echo esc_html( nj_mod( 'paper_name' ) ); ?></h1>
-			<div class="rule"></div>
-			<div class="dateline">
-				<p><?php echo esc_html( nj_mod( 'paper_line1' ) ); ?></p>
-				<p><?php echo esc_html( nj_mod( 'paper_line2' ) ); ?></p>
-				<p><?php echo esc_html( nj_mod( 'paper_pub' ) ); ?></p>
+			<div class="stand__box">
+				<div class="stand__copy">
+					<p class="eyebrow eyebrow--light"><?php echo esc_html( nj_mod( 'paper_kicker' ) ); ?></p>
+					<h1 class="stand__title" id="stand-h">
+						<span class="stand__name"><?php echo esc_html( nj_mod( 'paper_name' ) ); ?></span>
+						<span class="stand__sub"><?php echo esc_html( nj_mod( 'paper_pub' ) ); ?></span>
+					</h1>
+					<p class="stand__lead"><?php echo esc_html( nj_mod( 'paper_line1' ) ); ?> <?php echo esc_html( nj_mod( 'paper_line2' ) ); ?></p>
+					<ul class="stand__facts">
+						<?php if ( $latest_vol ) : ?>
+							<li><strong class="num"><?php echo (int) $latest_vol; ?></strong><span>최신 호</span></li>
+						<?php endif; ?>
+						<li><strong class="num"><?php echo (int) nj_issue_count(); ?></strong><span>발행된 호</span></li>
+						<li><strong>무료</strong><span>한인 식품점 배포</span></li>
+					</ul>
+					<div class="stand__btns">
+						<a class="btn btn--white" href="<?php echo esc_url( $archive ); ?>"><?php nj_the_icon( 'book', 17 ); ?> 전체 호 둘러보기</a>
+						<a class="btn btn--glass" href="<?php echo esc_url( nj_contact_url() ); ?>">상담 예약 <?php nj_the_icon( 'arrow', 16 ); ?></a>
+					</div>
+				</div>
+				<div class="stand__shelf">
+					<?php
+					get_template_part(
+						'template-parts/issue-slider',
+						null,
+						array(
+							'id'   => 'home-slider',
+							'tone' => 'dark',
+						)
+					);
+					?>
+				</div>
 			</div>
 		</div>
-		<?php get_template_part( 'template-parts/issue-slider', null, array( 'id' => 'home-slider' ) ); ?>
 	</section>
 
+	<!-- 2. Columns hub (tabs) -->
 	<?php
 	$terms = nj_column_terms();
 	if ( $terms ) :
-		$labels = array(
-			'seminar'   => 'Seminars',
-			'info'      => 'Real Estate News',
-			'home-care' => 'Home Care',
-		);
 		?>
-		<section class="section cols" aria-labelledby="cols-h">
+		<section class="section hub" aria-labelledby="hub-h">
 			<div class="wrap">
-				<header class="sec-head">
+				<header class="sechead">
 					<div>
-						<p class="label label--muted">Columns · 연재</p>
-						<h2 class="h2" id="cols-h">소식과 칼럼</h2>
+						<p class="eyebrow">소식 &amp; 칼럼</p>
+						<h2 class="sechead__title" id="hub-h">슈나이더 팀이 전하는 부동산 이야기</h2>
 					</div>
 					<?php if ( get_option( 'page_for_posts' ) ) : ?>
-						<a class="tlink" href="<?php echo esc_url( get_permalink( (int) get_option( 'page_for_posts' ) ) ); ?>">전체 칼럼 보기 <?php nj_the_icon( 'arrow', 16 ); ?></a>
+						<a class="link-arrow" href="<?php echo esc_url( get_permalink( (int) get_option( 'page_for_posts' ) ) ); ?>">모든 칼럼 <?php nj_the_icon( 'arrow', 16 ); ?></a>
 					<?php endif; ?>
 				</header>
-				<div class="cols__grid">
+
+				<div class="hub__tabs" role="tablist" aria-label="칼럼 분류" data-tabs>
 					<?php foreach ( $terms as $n => $t ) : ?>
-						<?php
-						$q = get_posts(
-							array(
-								'cat'            => $t->term_id,
-								'posts_per_page' => 4,
-							)
-						);
-						?>
-						<section class="col" aria-labelledby="col-<?php echo esc_attr( $t->slug ); ?>" data-reveal>
-							<header class="col__head">
-								<p class="label col__no num"><?php echo esc_html( sprintf( '%02d — %s', $n + 1, $labels[ $t->slug ] ?? 'Column' ) ); ?></p>
-								<h3 class="col__title serif" id="col-<?php echo esc_attr( $t->slug ); ?>"><?php echo esc_html( $t->name ); ?></h3>
-								<?php if ( $t->description ) : ?>
-									<p class="col__desc"><?php echo esc_html( $t->description ); ?></p>
-								<?php endif; ?>
-							</header>
-							<?php if ( $q ) : ?>
-								<?php nj_post_card( $q[0], 'lead' ); ?>
-								<ul class="col__list">
-									<?php foreach ( array_slice( $q, 1 ) as $p ) : ?>
-										<li>
-											<a class="col__item" href="<?php echo esc_url( get_permalink( $p ) ); ?>">
-												<span class="col__item-t"><?php echo esc_html( get_the_title( $p ) ); ?></span>
-												<time class="label label--muted num" datetime="<?php echo esc_attr( get_the_date( 'c', $p ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d', $p ) ); ?></time>
-											</a>
-										</li>
-									<?php endforeach; ?>
-								</ul>
-							<?php endif; ?>
-							<a class="btn btn--line btn--sm col__more" href="<?php echo esc_url( get_term_link( $t ) ); ?>">더보기 <?php nj_the_icon( 'arrow', 15 ); ?></a>
-						</section>
+						<button class="hub__tab" type="button" role="tab" id="tab-<?php echo esc_attr( $t->slug ); ?>" aria-controls="panel-<?php echo esc_attr( $t->slug ); ?>" aria-selected="<?php echo 0 === $n ? 'true' : 'false'; ?>" data-tab>
+							<?php echo esc_html( $t->name ); ?>
+							<span class="hub__count num"><?php echo (int) $t->count; ?></span>
+						</button>
 					<?php endforeach; ?>
 				</div>
+
+				<?php foreach ( $terms as $n => $t ) : ?>
+					<?php
+					$q = get_posts(
+						array(
+							'cat'            => $t->term_id,
+							'posts_per_page' => 5,
+						)
+					);
+					?>
+					<div class="hub__panel" role="tabpanel" id="panel-<?php echo esc_attr( $t->slug ); ?>" aria-labelledby="tab-<?php echo esc_attr( $t->slug ); ?>" data-panel>
+						<?php if ( $t->description ) : ?>
+							<p class="hub__desc"><?php echo esc_html( $t->description ); ?></p>
+						<?php endif; ?>
+						<?php if ( $q ) : ?>
+							<div class="hub__grid">
+								<div class="hub__feature"><?php nj_post_card( $q[0], 'feature' ); ?></div>
+								<ul class="hub__list">
+									<?php foreach ( array_slice( $q, 1 ) as $p ) : ?>
+										<li><?php nj_post_card( $p, 'mini' ); ?></li>
+									<?php endforeach; ?>
+									<li class="hub__all">
+										<a class="btn btn--soft" href="<?php echo esc_url( get_term_link( $t ) ); ?>"><?php echo esc_html( $t->name ); ?> 전체 보기 <?php nj_the_icon( 'arrow', 15 ); ?></a>
+									</li>
+								</ul>
+							</div>
+						<?php endif; ?>
+					</div>
+				<?php endforeach; ?>
 			</div>
 		</section>
 	<?php endif; ?>
 
-	<section class="bs" aria-label="집 구매와 판매">
-		<?php
-		$panels = array(
-			'buy'  => array( '01 — Buying', '집을 사실 때', '첫 집 장만부터 투자용 주택까지, 예산과 동선에 꼭 맞는 집을 찾아드립니다.' ),
-			'sell' => array( '02 — Selling', '집을 파실 때', '정확한 시세 분석과 전문 마케팅으로 최고의 조건에 판매해 드립니다.' ),
-		);
-		foreach ( $panels as $key => $p ) :
-			$img_id = (int) nj_mod( $key . '_image' );
-			?>
-			<a class="bs__panel" href="<?php echo esc_url( add_query_arg( 'type', $key, nj_contact_url() ) ); ?>">
-				<div class="bs__media">
-					<?php
-					if ( $img_id ) {
-						echo wp_get_attachment_image(
-							$img_id,
-							'large',
-							false,
-							array(
-								'loading' => 'lazy',
-								'alt'     => '',
-							)
-						);
-					}
+	<!-- 3. Services -->
+	<section class="section section--tint services" aria-labelledby="svc-h">
+		<div class="wrap">
+			<header class="sechead">
+				<div>
+					<p class="eyebrow">무엇을 도와드릴까요?</p>
+					<h2 class="sechead__title" id="svc-h">사고, 팔고, 계산하기까지 한 팀이 함께합니다</h2>
+				</div>
+			</header>
+			<div class="services__grid">
+				<?php
+				$services = array(
+					'buy'  => array( '집 구입', '첫 집 장만부터 투자용 주택까지, 예산과 출퇴근 동선에 꼭 맞는 집을 함께 찾습니다.', add_query_arg( 'type', 'buy', nj_contact_url() ), '구입 상담' ),
+					'sell' => array( '집 판매', '정확한 시세 분석과 매물 마케팅으로 가장 좋은 조건의 거래를 준비합니다.', add_query_arg( 'type', 'sell', nj_contact_url() ), '판매 상담' ),
+				);
+				foreach ( $services as $key => $sv ) :
+					$img_id = (int) nj_mod( $key . '_image' );
 					?>
-				</div>
-				<div class="bs__body">
-					<p class="label num"><?php echo esc_html( $p[0] ); ?></p>
-					<p class="bs__title serif"><?php echo esc_html( $p[1] ); ?></p>
-					<p class="bs__desc"><?php echo esc_html( $p[2] ); ?></p>
-					<span class="bs__cta">상담 신청 <?php nj_the_icon( 'arrow', 16 ); ?></span>
-				</div>
-			</a>
-		<?php endforeach; ?>
+					<a class="svc" href="<?php echo esc_url( $sv[2] ); ?>">
+						<div class="svc__media">
+							<?php
+							if ( $img_id ) {
+								echo wp_get_attachment_image(
+									$img_id,
+									'nj-card',
+									false,
+									array(
+										'loading' => 'lazy',
+										'alt'     => '',
+									)
+								);
+							}
+							?>
+						</div>
+						<div class="svc__body">
+							<h3 class="svc__title"><?php echo esc_html( $sv[0] ); ?></h3>
+							<p><?php echo esc_html( $sv[1] ); ?></p>
+							<span class="svc__go"><?php echo esc_html( $sv[3] ); ?> <?php nj_the_icon( 'arrow', 16 ); ?></span>
+						</div>
+					</a>
+				<?php endforeach; ?>
+				<?php $calc = get_page_by_path( 'mortgage-calculator' ); ?>
+				<?php if ( $calc ) : ?>
+					<a class="svc svc--calc" href="<?php echo esc_url( get_permalink( $calc ) ); ?>">
+						<div class="svc__icon"><?php nj_the_icon( 'calc', 34 ); ?></div>
+						<div class="svc__body">
+							<h3 class="svc__title">월 납부액 계산</h3>
+							<p>집값, 다운페이, 이자율만 넣으면 세금·보험·HOA까지 포함한 예상 월 납부액을 바로 보여드립니다.</p>
+							<span class="svc__go">계산기 열기 <?php nj_the_icon( 'arrow', 16 ); ?></span>
+						</div>
+					</a>
+				<?php endif; ?>
+			</div>
+		</div>
 	</section>
 
-	<section class="section about" aria-labelledby="about-h">
-		<div class="wrap about__grid">
-			<div>
-				<p class="label label--muted">About</p>
-				<h2 class="about__h serif" id="about-h"><?php echo esc_html( nj_mod( 'about_title' ) ); ?></h2>
-			</div>
-			<div class="about__body" data-reveal>
-				<p class="lead"><?php echo esc_html( nj_mod( 'about_lead' ) ); ?></p>
+	<!-- 4. Team intro -->
+	<?php
+	$lead_agent = function_exists( 'nj_get_agents' ) ? nj_get_agents( 1 ) : array();
+	?>
+	<section class="section intro" aria-labelledby="intro-h">
+		<div class="wrap intro__grid">
+			<?php if ( $lead_agent && has_post_thumbnail( $lead_agent[0] ) ) : ?>
+				<figure class="intro__figure">
+					<?php echo get_the_post_thumbnail( $lead_agent[0], 'nj-square', array( 'loading' => 'lazy' ) ); ?>
+					<figcaption>
+						<strong><?php echo esc_html( get_the_title( $lead_agent[0] ) ); ?></strong>
+						<span><?php echo esc_html( get_post_meta( $lead_agent[0]->ID, '_nj_role', true ) ); ?></span>
+					</figcaption>
+				</figure>
+			<?php endif; ?>
+			<div class="intro__body">
+				<p class="eyebrow"><?php bloginfo( 'name' ); ?></p>
+				<h2 class="sechead__title" id="intro-h"><?php echo esc_html( nj_mod( 'about_title' ) ); ?></h2>
+				<p class="intro__lead"><?php echo esc_html( nj_mod( 'about_lead' ) ); ?></p>
 				<p><?php echo esc_html( nj_mod( 'about_text' ) ); ?></p>
-				<dl class="stats">
-					<div class="stat">
-						<dt class="label label--muted">Years in business</dt>
-						<dd class="stat__n serif num"><span data-count="<?php echo (int) nj_mod( 'years' ); ?>"><?php echo (int) nj_mod( 'years' ); ?></span></dd>
+				<dl class="tiles">
+					<div class="tile">
+						<dd class="num"><span data-count="<?php echo (int) nj_mod( 'years' ); ?>"><?php echo (int) nj_mod( 'years' ); ?></span><small>년</small></dd>
+						<dt>함께해 온 시간</dt>
 					</div>
-					<div class="stat">
-						<dt class="label label--muted">Agents</dt>
-						<dd class="stat__n serif num"><span data-count="<?php echo (int) nj_agent_count(); ?>"><?php echo (int) nj_agent_count(); ?></span></dd>
+					<div class="tile">
+						<dd class="num"><span data-count="<?php echo (int) nj_agent_count(); ?>"><?php echo (int) nj_agent_count(); ?></span><small>명</small></dd>
+						<dt>전문 에이전트</dt>
 					</div>
-					<div class="stat">
-						<dt class="label label--muted">내집장만 발행</dt>
-						<dd class="stat__n serif num"><span data-count="<?php echo (int) nj_issue_count(); ?>"><?php echo (int) nj_issue_count(); ?></span><small>호</small></dd>
+					<div class="tile">
+						<dd class="num"><span data-count="<?php echo (int) nj_issue_count(); ?>"><?php echo (int) nj_issue_count(); ?></span><small>호</small></dd>
+						<dt><?php echo esc_html( nj_mod( 'paper_name' ) ); ?> 발행</dt>
 					</div>
 				</dl>
 			</div>
 		</div>
 	</section>
 
+	<!-- 5. Agents -->
 	<?php
 	if ( nj_mod( 'show_agents' ) && function_exists( 'nj_get_agents' ) ) :
 		$agents = nj_get_agents( 10 );
 		if ( $agents ) :
 			$agents_page = get_page_by_path( 'agents' );
 			?>
-			<section class="section section--tint agents" aria-labelledby="agents-h">
+			<section class="section section--tint" aria-labelledby="agents-h">
 				<div class="wrap">
-					<header class="sec-head">
+					<header class="sechead">
 						<div>
-							<p class="label label--muted">Meet our agents</p>
-							<h2 class="h2" id="agents-h">에이전트 소개</h2>
+							<p class="eyebrow">우리 팀</p>
+							<h2 class="sechead__title" id="agents-h">지역과 매물에 맞는 담당 에이전트를 연결해 드립니다</h2>
 						</div>
-						<div class="sec-head__side">
-							<p>버지니아 · 메릴랜드 · 워싱턴 D.C. 한인 부동산 전문가들이 직접 상담해 드립니다.</p>
-							<?php if ( $agents_page ) : ?>
-								<a class="tlink" href="<?php echo esc_url( get_permalink( $agents_page ) ); ?>">전체 에이전트 보기 <?php nj_the_icon( 'arrow', 16 ); ?></a>
-							<?php endif; ?>
-						</div>
+						<?php if ( $agents_page ) : ?>
+							<a class="link-arrow" href="<?php echo esc_url( get_permalink( $agents_page ) ); ?>">팀 전체 보기 <?php nj_the_icon( 'arrow', 16 ); ?></a>
+						<?php endif; ?>
 					</header>
-					<ul class="agents__grid">
+					<ul class="agents">
 						<?php foreach ( $agents as $a ) : ?>
 							<li><?php nj_agent_card( $a ); ?></li>
 						<?php endforeach; ?>
@@ -189,16 +239,19 @@ if ( function_exists( 'nj_get_issues' ) ) {
 	endif;
 	?>
 
+	<!-- 6. Contact -->
 	<?php if ( nj_mod( 'show_contact' ) ) : ?>
-		<section class="section contact" id="contact" aria-labelledby="contact-h">
-			<div class="wrap contact__grid">
-				<div class="contact__info">
-					<p class="label label--muted">Let's chat about your goals</p>
-					<h2 class="h2" id="contact-h">상담 문의</h2>
-					<p class="lead">집을 사실 때도, 파실 때도 — 궁금한 점을 남겨주시면 담당 에이전트가 빠르게 연락드립니다.</p>
-					<?php get_template_part( 'template-parts/contact-info' ); ?>
+		<section class="section" id="contact" aria-labelledby="contact-h">
+			<div class="wrap">
+				<div class="consult">
+					<div class="consult__copy">
+						<p class="eyebrow eyebrow--light">무료 상담</p>
+						<h2 class="consult__title" id="contact-h"><?php echo esc_html( nj_mod( 'cta_title' ) ); ?></h2>
+						<p>구입·판매·모기지 무엇이든 편하게 남겨주세요. 확인 후 담당 에이전트가 직접 연락드립니다.</p>
+						<?php get_template_part( 'template-parts/contact-info' ); ?>
+					</div>
+					<?php nj_contact_form( 'home' ); ?>
 				</div>
-				<?php nj_contact_form( 'home' ); ?>
 			</div>
 		</section>
 	<?php endif; ?>

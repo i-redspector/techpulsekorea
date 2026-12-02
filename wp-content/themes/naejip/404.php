@@ -15,7 +15,7 @@ get_header();
 			<input id="s-404" type="search" name="s" placeholder="검색어를 입력하세요">
 			<button type="submit" aria-label="검색"><?php nj_the_icon( 'search', 20 ); ?></button>
 		</form>
-		<p><a class="btn btn--solid" href="<?php echo esc_url( home_url( '/' ) ); ?>">홈으로 <?php nj_the_icon( 'arrow', 16 ); ?></a></p>
+		<p><a class="btn btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">홈으로 <?php nj_the_icon( 'arrow', 16 ); ?></a></p>
 	</div>
 </main>
 <?php

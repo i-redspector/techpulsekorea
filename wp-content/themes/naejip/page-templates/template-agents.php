@@ -9,10 +9,10 @@ get_header();
 the_post();
 ?>
 <main id="main">
-	<?php nj_page_header( 'Meet our team', get_the_title(), wp_strip_all_tags( get_the_content() ) ); ?>
+	<?php nj_page_header( '우리 팀', get_the_title(), wp_strip_all_tags( get_the_content() ) ); ?>
 	<section class="wrap section--flush">
 		<?php if ( function_exists( 'nj_get_agents' ) ) : ?>
-			<ul class="agents__grid agents__grid--page">
+			<ul class="agents agents--page">
 				<?php foreach ( nj_get_agents() as $a ) : ?>
 					<li><?php nj_agent_card( $a ); ?></li>
 				<?php endforeach; ?>

@@ -76,7 +76,6 @@ function nj_needs_slider() {
  */
 function nj_enqueue() {
 	wp_enqueue_style( 'nj-fonts-pretendard', 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
-	wp_enqueue_style( 'nj-fonts-serif', 'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 	wp_enqueue_style( 'nj-main', NJ_THEME_URI . '/assets/css/main.css', array(), NJ_THEME_VERSION );
 	wp_add_inline_style( 'nj-main', nj_brand_css() );
 
@@ -112,7 +111,6 @@ add_action( 'wp_enqueue_scripts', 'nj_enqueue' );
  */
 function nj_resource_hints( $urls, $relation ) {
 	if ( 'preconnect' === $relation ) {
-		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
 		$urls[] = 'https://cdn.jsdelivr.net';
 	}
 	return $urls;

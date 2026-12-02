@@ -6,7 +6,6 @@
  */
 
 $phone = nj_mod( 'phone' );
-$email = nj_mod( 'email' );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -20,15 +19,6 @@ $email = nj_mod( 'email' );
 <?php wp_body_open(); ?>
 <a class="skip" href="#main">본문으로 바로가기</a>
 
-<div class="topbar">
-	<div class="wrap topbar__in">
-		<p><?php echo esc_html( nj_mod( 'region' ) ); ?></p>
-		<?php if ( $email ) : ?>
-			<a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a>
-		<?php endif; ?>
-	</div>
-</div>
-
 <header class="hdr" data-hdr>
 	<div class="wrap hdr__in">
 		<?php nj_logo(); ?>
@@ -39,7 +29,7 @@ $email = nj_mod( 'email' );
 					'theme_location' => 'primary',
 					'container'      => false,
 					'menu_class'     => 'nav__list',
-					'depth'          => 2,
+					'depth'          => 1,
 					'fallback_cb'    => 'nj_menu_fallback',
 				)
 			);
@@ -47,11 +37,14 @@ $email = nj_mod( 'email' );
 		</nav>
 		<div class="hdr__actions">
 			<?php if ( $phone ) : ?>
-				<a class="hdr__tel num" href="<?php echo esc_attr( nj_tel( $phone ) ); ?>"><?php nj_the_icon( 'phone', 16 ); ?><span><?php echo esc_html( $phone ); ?></span></a>
+				<a class="hdr__call" href="<?php echo esc_attr( nj_tel( $phone ) ); ?>">
+					<span class="hdr__call-ico"><?php nj_the_icon( 'phone', 17 ); ?></span>
+					<span class="hdr__call-txt"><small>전화 상담</small><strong class="num"><?php echo esc_html( $phone ); ?></strong></span>
+				</a>
 			<?php endif; ?>
-			<a class="btn btn--solid btn--sm" href="<?php echo esc_url( nj_contact_url() ); ?>">상담 문의</a>
+			<a class="btn btn--primary btn--sm hdr__cta" href="<?php echo esc_url( nj_contact_url() ); ?>">상담 예약</a>
 			<button class="hdr__burger" type="button" aria-expanded="false" aria-controls="drawer" data-drawer-open>
-				<?php nj_the_icon( 'menu', 24 ); ?><span class="sr-only">메뉴 열기</span>
+				<?php nj_the_icon( 'menu', 22 ); ?><span class="sr-only">메뉴 열기</span>
 			</button>
 		</div>
 	</div>
@@ -61,7 +54,7 @@ $email = nj_mod( 'email' );
 	<div class="drawer__panel" role="dialog" aria-modal="true" aria-label="메뉴">
 		<div class="drawer__top">
 			<?php nj_logo(); ?>
-			<button type="button" class="icon-btn" data-drawer-close><?php nj_the_icon( 'close', 24 ); ?><span class="sr-only">메뉴 닫기</span></button>
+			<button type="button" class="icon-btn" data-drawer-close><?php nj_the_icon( 'close', 22 ); ?><span class="sr-only">메뉴 닫기</span></button>
 		</div>
 		<?php
 		wp_nav_menu(
@@ -76,9 +69,9 @@ $email = nj_mod( 'email' );
 		?>
 		<div class="drawer__foot">
 			<?php if ( $phone ) : ?>
-				<a class="btn btn--line" href="<?php echo esc_attr( nj_tel( $phone ) ); ?>"><?php nj_the_icon( 'phone', 16 ); ?> <?php echo esc_html( $phone ); ?></a>
+				<a class="btn btn--soft" href="<?php echo esc_attr( nj_tel( $phone ) ); ?>"><?php nj_the_icon( 'phone', 16 ); ?> <?php echo esc_html( $phone ); ?></a>
 			<?php endif; ?>
-			<a class="btn btn--solid" href="<?php echo esc_url( nj_contact_url() ); ?>">상담 문의 <?php nj_the_icon( 'arrow', 16 ); ?></a>
+			<a class="btn btn--primary" href="<?php echo esc_url( nj_contact_url() ); ?>">상담 예약 <?php nj_the_icon( 'arrow', 16 ); ?></a>
 		</div>
 	</div>
 </div>

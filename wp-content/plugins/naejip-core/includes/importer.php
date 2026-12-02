@@ -298,11 +298,11 @@ function nj_import_run( $step, $offset ) {
 		case 'pages':
 			$pages = array(
 				'home'              => array( '홈', '', '' ),
-				'news'              => array( '소식과 칼럼', '', '' ),
-				'agents'            => array( '에이전트 소개', 'page-templates/template-agents.php', '버지니아 · 메릴랜드 · 워싱턴 D.C. 한인 부동산 전문가들이 직접 상담해 드립니다.' ),
-				'contact'           => array( '상담 문의', 'page-templates/template-contact.php', '집을 사실 때, 파실 때 — 무엇이든 편하게 물어보세요. 담당 에이전트가 빠르게 연락드립니다.' ),
+				'news'              => array( '부동산 칼럼', '', '' ),
+				'agents'            => array( '우리 팀', 'page-templates/template-agents.php', '지역과 매물 유형에 맞는 담당 에이전트가 처음부터 끝까지 함께합니다.' ),
+				'contact'           => array( '상담 예약', 'page-templates/template-contact.php', '구입·판매·모기지 상담 모두 무료입니다. 편한 방법으로 연락 주세요.' ),
 				'mortgage-calculator' => array( '모기지 계산기', 'page-templates/template-mortgage.php', '집 가격, 다운페이, 이자율을 입력하면 예상 월 납부액을 바로 계산해 드립니다.' ),
-				'slideshow-samples' => array( '슬라이드쇼 샘플', 'page-templates/template-slideshow-samples.php', '내집장만 표지로 만든 슬라이드쇼 5가지입니다. 마음에 드는 방식을 고르시면 [외모 → 사용자 정의하기]에서 바로 바꿀 수 있습니다.' ),
+				'slideshow-samples' => array( '슬라이드쇼 스타일 비교', 'page-templates/template-slideshow-samples.php', '실제 내집장만 표지로 각 스타일을 직접 넘겨보며 비교해 보세요. 고른 스타일은 관리자 화면에서 클릭 한 번으로 홈에 적용됩니다.' ),
 			);
 			$ids = array();
 			foreach ( $pages as $slug => $p ) {
@@ -380,14 +380,14 @@ function nj_import_menus( $ids ) {
 		};
 		$add(
 			array(
-				'menu-item-title' => '소식지',
+				'menu-item-title' => '내집장만',
 				'menu-item-url'   => home_url( '/newspaper/' ),
 				'menu-item-type'  => 'custom',
 			)
 		);
 		$labels = array(
 			'seminar'   => '세미나',
-			'info'      => '생생 정보',
+			'info'      => '부동산 정보',
 			'home-care' => '내집관리',
 		);
 		foreach ( $labels as $slug => $label ) {
@@ -403,7 +403,7 @@ function nj_import_menus( $ids ) {
 				);
 			}
 		}
-		foreach ( array( 'agents' => '에이전트', 'mortgage-calculator' => '모기지 계산기' ) as $slug => $label ) {
+		foreach ( array( 'agents' => '우리 팀', 'mortgage-calculator' => '모기지 계산기' ) as $slug => $label ) {
 			$add(
 				array(
 					'menu-item-title'     => $label,
@@ -416,7 +416,7 @@ function nj_import_menus( $ids ) {
 		if ( $with_contact ) {
 			$add(
 				array(
-					'menu-item-title'     => '상담 문의',
+					'menu-item-title'     => '상담 예약',
 					'menu-item-object'    => 'page',
 					'menu-item-object-id' => $ids['contact'],
 					'menu-item-type'      => 'post_type',

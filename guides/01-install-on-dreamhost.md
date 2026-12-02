@@ -53,7 +53,7 @@ The importer creates:
 | 내집장만 newspaper issues (cover + Issuu link) | 96 |
 | Columns: 세미나 / 생생 정보 / 내집관리 | 34 |
 | Agents with photos, phone and email | 10 |
-| Pages: 홈, 소식과 칼럼, 에이전트, 상담 문의, 모기지 계산기, 슬라이드쇼 샘플 | 6 |
+| Pages: 홈, 부동산 칼럼, 우리 팀, 상담 예약, 모기지 계산기, 슬라이드쇼 스타일 비교 | 6 |
 | Header and footer menus | 2 |
 | Original images placed in the Media Library | 283 |
 
@@ -67,7 +67,7 @@ It works in small batches so DreamHost's time limits are never reached. If the c
 2. **Settings → Permalinks**: should already be *Post name*. Click **Save Changes** once anyway; this refreshes the URL rules.
 3. **Appearance → Customize → The Schneider Team 설정**:
    - **연락처**: phone, email and address. Also set *상담 문의 알림 받을 이메일* (the address that receives contact-form notifications).
-   - **내집장만 슬라이드쇼**: pick the home-page slideshow style (see the *슬라이드쇼 샘플* page).
+   - **내집장만 슬라이드쇼**: pick the home-page slideshow style (compare them on the *슬라이드쇼 스타일 비교* page).
    - **브랜드 색상**: the single site color.
    Click **Publish**.
 

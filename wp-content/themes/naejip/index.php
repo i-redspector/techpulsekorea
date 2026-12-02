@@ -8,20 +8,20 @@
 get_header();
 
 if ( is_category() ) {
-	$kicker = single_term_title( '', false ) . ' · 칼럼';
+	$kicker = '칼럼';
 	$title  = single_term_title( '', false );
 	$desc   = wp_strip_all_tags( term_description() );
 } elseif ( is_search() ) {
-	$kicker = 'Search';
+	$kicker = '검색';
 	/* translators: %s: query */
 	$title = sprintf( '“%s” 검색 결과', get_search_query() );
 	$desc  = '';
 } elseif ( is_home() ) {
-	$kicker = 'Columns · 연재';
-	$title  = '소식과 칼럼';
-	$desc   = '세미나 소식, 부동산 생생 정보, 내집관리 노하우를 한곳에 모았습니다.';
+	$kicker = '칼럼';
+	$title  = '부동산 칼럼';
+	$desc   = '세미나 일정, 집 사고팔 때 알아둘 정보, 집 관리 요령까지 — 슈나이더 팀이 직접 정리했습니다.';
 } else {
-	$kicker = 'Archive';
+	$kicker = '보관함';
 	$title  = get_the_archive_title();
 	$desc   = wp_strip_all_tags( get_the_archive_description() );
 }
@@ -35,12 +35,12 @@ if ( is_category() ) {
 			<?php endif; ?>
 			<form class="search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<label class="sr-only" for="s-list">검색</label>
-				<input id="s-list" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="칼럼 검색">
+				<input id="s-list" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="궁금한 내용을 검색하세요">
 				<button type="submit" aria-label="검색"><?php nj_the_icon( 'search', 18 ); ?></button>
 			</form>
 		</div>
 		<?php if ( have_posts() ) : ?>
-			<ul class="grid3">
+			<ul class="cards3">
 				<?php
 				while ( have_posts() ) :
 					the_post();
@@ -49,7 +49,7 @@ if ( is_category() ) {
 						nj_post_card( get_post() );
 					} else {
 						?>
-						<article class="pc pc--grid pc--plain"><a class="pc__a" href="<?php the_permalink(); ?>"><div class="pc__body"><p class="pc__meta label"><?php echo esc_html( get_post_type_object( get_post_type() )->labels->singular_name ); ?></p><h3 class="pc__title"><?php the_title(); ?></h3><span class="pc__more">보기 <?php nj_the_icon( 'arrow', 15 ); ?></span></div></a></article>
+						<article class="card card--plain"><a class="card__a" href="<?php the_permalink(); ?>"><div class="card__body"><p class="card__meta"><span class="pill"><?php echo esc_html( get_post_type_object( get_post_type() )->labels->singular_name ); ?></span></p><h3 class="card__title"><?php the_title(); ?></h3><span class="card__more">보기 <?php nj_the_icon( 'arrow', 15 ); ?></span></div></a></article>
 						<?php
 					}
 					echo '</li>';
@@ -58,7 +58,7 @@ if ( is_category() ) {
 			</ul>
 			<?php nj_pagination(); ?>
 		<?php else : ?>
-			<p class="empty">검색 결과가 없습니다. 다른 단어로 검색해 보세요.</p>
+			<p class="empty">찾는 글이 없습니다. 다른 단어로 검색해 보세요.</p>
 		<?php endif; ?>
 	</section>
 </main>

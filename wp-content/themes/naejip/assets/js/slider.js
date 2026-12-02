@@ -1,61 +1,70 @@
 /**
- * 내집장만 slideshow — five styles sharing one control bar.
- * Styles: coverflow | cards | reader | filmstrip | flipbook
+ * 내집장만 slideshow — four styles sharing one toolbar.
+ * Styles: rack | flipbook | coverflow | cards
+ * Public API: window.NJSlider.init(rootElement) (used by the samples page tabs).
  */
 (function () {
 	'use strict';
 
 	var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	function pad(n) { return n < 10 ? '0' + n : String(n); }
-
 	/**
-	 * Wire the shared control bar to a style "driver".
-	 * driver: { count, index(), go(i), next(), prev(), item(i) -> {vol, href, embed, ext}, onChange(fn), play(), stop() }
+	 * Wire the toolbar to a style "driver":
+	 * { count, index(), go(i), next(), prev(), item(i), onChange(fn), play(ms), stop() }
 	 */
-	function bindBar(root, d) {
+	function bindTools(root, d) {
 		var volEl = root.querySelector('[data-isl-vol]');
 		var idxEl = root.querySelector('[data-isl-index]');
-		var prog = root.querySelector('[data-isl-progress]');
 		var read = root.querySelector('[data-isl-read]');
+		var readLabel = root.querySelector('[data-isl-readlabel]');
 		var toggle = root.querySelector('[data-isl-toggle]');
 		var toggleLabel = root.querySelector('[data-isl-toggle-label]');
 		var jump = root.querySelector('[data-isl-jump]');
+		var timer = root.querySelector('[data-isl-timer]');
+		var ms = parseInt(root.getAttribute('data-autoplay'), 10) || 0;
 		var playing = false;
 		var userPaused = false;
+		var hovering = false;
+
+		function restartTimer() {
+			if (!timer) { return; }
+			timer.style.animation = 'none';
+			void timer.offsetWidth;
+			timer.style.animation = (playing && !hovering) ? 'isl-timer ' + ms + 'ms linear forwards' : 'none';
+		}
 
 		function update() {
 			var i = d.index();
 			var it = d.item(i);
 			if (!it) { return; }
 			if (volEl) { volEl.textContent = 'VOL. ' + it.vol; }
-			if (idxEl) { idxEl.textContent = pad(i + 1); }
-			if (prog) { prog.style.width = (((i + 1) / d.count) * 100) + '%'; }
+			if (idxEl) { idxEl.textContent = i + 1; }
 			if (read) {
 				read.setAttribute('href', it.href);
 				read.setAttribute('data-reader', it.embed || '');
 				read.setAttribute('data-reader-title', 'VOL. ' + it.vol);
 				read.setAttribute('data-reader-link', it.ext || it.href);
 			}
+			if (read) { read.setAttribute('aria-label', 'VOL. ' + it.vol + ' 넘겨보기'); }
+			restartTimer();
 		}
 
 		function setPlaying(on) {
 			playing = on;
-			if (on) { d.play(); } else { d.stop(); }
+			if (on && !hovering) { d.play(ms); } else { d.stop(); }
 			root.classList.toggle('is-paused', !on);
 			if (toggle) {
 				toggle.setAttribute('aria-pressed', on ? 'false' : 'true');
-				if (toggleLabel) { toggleLabel.textContent = on ? '자동 넘김 일시정지' : '자동 넘김 재생'; }
+				if (toggleLabel) { toggleLabel.textContent = on ? '자동 넘김 멈춤' : '자동 넘김 시작'; }
 			}
+			restartTimer();
 		}
 
 		d.onChange(update);
 		update();
 
-		var prev = root.querySelector('[data-isl-prev]');
-		var next = root.querySelector('[data-isl-next]');
-		if (prev) { prev.addEventListener('click', function () { d.prev(); }); }
-		if (next) { next.addEventListener('click', function () { d.next(); }); }
+		root.querySelector('[data-isl-prev]').addEventListener('click', function () { d.prev(); });
+		root.querySelector('[data-isl-next]').addEventListener('click', function () { d.next(); });
 
 		if (toggle) {
 			toggle.addEventListener('click', function () {
@@ -83,42 +92,71 @@
 			});
 		}
 
-		// Autoplay only while visible, never with reduced motion.
-		var ms = parseInt(root.getAttribute('data-autoplay'), 10) || 0;
 		if (ms > 0 && !reduceMotion) {
 			if ('IntersectionObserver' in window) {
 				new IntersectionObserver(function (entries) {
 					entries.forEach(function (en) {
 						if (en.isIntersecting && !userPaused) { setPlaying(true); }
-						if (!en.isIntersecting && playing) { d.stop(); playing = false; }
+						if (!en.isIntersecting && playing) { setPlaying(false); }
 					});
 				}, { threshold: 0.35 }).observe(root);
 			} else {
 				setPlaying(true);
 			}
-			root.addEventListener('mouseenter', function () { if (playing) { d.stop(); } });
-			root.addEventListener('mouseleave', function () { if (playing) { d.play(); } });
+			root.addEventListener('mouseenter', function () { hovering = true; if (playing) { d.stop(); restartTimer(); } });
+			root.addEventListener('mouseleave', function () { hovering = false; if (playing) { d.play(ms); restartTimer(); } });
 		} else {
 			root.classList.add('is-paused');
 			if (toggle) { toggle.hidden = true; }
 		}
 	}
 
-	/* ---------- Swiper-based styles ---------- */
+	function itemFrom(el) {
+		if (!el) { return null; }
+		return {
+			vol: parseInt(el.getAttribute('data-vol'), 10),
+			href: el.getAttribute('data-link'),
+			embed: el.getAttribute('data-embed'),
+			ext: el.getAttribute('data-ext')
+		};
+	}
+
+	function intervalPlayer(api) {
+		var t = null;
+		api.play = function (ms) { clearInterval(t); t = setInterval(function () { api.next(); }, ms); };
+		api.stop = function () { clearInterval(t); };
+		return api;
+	}
+
+	/* ---------- Swiper styles: rack, coverflow, cards ---------- */
 	function swiperDriver(root, style) {
 		var el = root.querySelector('[data-swiper]');
 		var slides = el.querySelectorAll('.swiper-slide');
-		var ms = parseInt(root.getAttribute('data-autoplay'), 10) || 4000;
+		var loop = style === 'coverflow' && slides.length > 6;
 		var opts = {
-			speed: reduceMotion ? 0 : 650,
+			speed: reduceMotion ? 0 : 600,
 			grabCursor: true,
 			keyboard: { enabled: true, onlyInViewport: true },
 			a11y: { enabled: true, prevSlideMessage: '이전 호', nextSlideMessage: '다음 호' },
-			watchSlidesProgress: true,
-			autoplay: false
+			watchSlidesProgress: true
 		};
-		var loop = style === 'coverflow' && slides.length > 6;
-		if (style === 'coverflow') {
+
+		if (style === 'rack') {
+			var railEl = root.querySelector('[data-rail]');
+			var wide = window.matchMedia('(min-width: 900px)');
+			var rail = new Swiper(railEl, {
+				direction: wide.matches ? 'vertical' : 'horizontal',
+				slidesPerView: 'auto',
+				spaceBetween: 12,
+				freeMode: true,
+				mousewheel: { forceToAxis: true },
+				watchSlidesProgress: true,
+				slideToClickedSlide: true
+			});
+			var flip = function () { rail.changeDirection(wide.matches ? 'vertical' : 'horizontal'); rail.update(); };
+			if (wide.addEventListener) { wide.addEventListener('change', flip); }
+			Object.assign(opts, { effect: 'creative', creativeEffect: { prev: { translate: ['-12%', 0, -200], opacity: 0 }, next: { translate: ['12%', 0, -200], opacity: 0 } }, thumbs: { swiper: rail } });
+		} else if (style === 'coverflow') {
 			Object.assign(opts, {
 				effect: 'coverflow',
 				loop: loop,
@@ -126,26 +164,12 @@
 				centeredSlides: true,
 				slidesPerView: 'auto',
 				slideToClickedSlide: true,
-				coverflowEffect: { rotate: 0, stretch: 0, depth: 220, modifier: 1, scale: 0.84, slideShadows: false }
+				coverflowEffect: { rotate: 32, stretch: 0, depth: 160, modifier: 1, scale: 0.92, slideShadows: false }
 			});
 		} else if (style === 'cards') {
 			Object.assign(opts, {
 				effect: 'cards',
-				cardsEffect: { perSlideOffset: 7, perSlideRotate: 2.2, rotate: true, slideShadows: false }
-			});
-		} else if (style === 'reader') {
-			var thumbsEl = root.querySelector('[data-thumbs]');
-			var thumbs = new Swiper(thumbsEl, {
-				slidesPerView: 'auto',
-				spaceBetween: 10,
-				freeMode: true,
-				watchSlidesProgress: true,
-				slideToClickedSlide: true
-			});
-			Object.assign(opts, {
-				effect: 'fade',
-				fadeEffect: { crossFade: true },
-				thumbs: { swiper: thumbs }
+				cardsEffect: { perSlideOffset: 9, perSlideRotate: 3, rotate: true, slideShadows: false }
 			});
 		}
 
@@ -156,7 +180,7 @@
 		}
 		function go(i) { if (loop) { sw.slideToLoop(i); } else { sw.slideTo(i); } }
 
-		// First click on a side cover just brings it to the centre.
+		// A click on a side cover brings it forward; a click on the front cover opens the reader.
 		el.addEventListener('click', function (e) {
 			var slide = e.target.closest('.swiper-slide');
 			if (slide && !slide.classList.contains('swiper-slide-active')) {
@@ -166,114 +190,58 @@
 			}
 		}, true);
 
-		var timer = null;
-		return {
+		return intervalPlayer({
 			count: slides.length,
 			index: function () { return loop ? sw.realIndex : sw.activeIndex; },
 			go: go,
 			next: function () { if (!loop && sw.isEnd) { sw.slideTo(0); } else { sw.slideNext(); } },
 			prev: function () { if (!loop && sw.isBeginning) { sw.slideTo(slides.length - 1); } else { sw.slidePrev(); } },
-			item: function (i) {
-				var s = slides[i];
-				if (!s) { return null; }
-				var a = s.querySelector('.isl__cover');
-				return {
-					vol: parseInt(s.getAttribute('data-vol'), 10),
-					href: a ? a.getAttribute('href') : '#',
-					embed: s.getAttribute('data-embed'),
-					ext: s.getAttribute('data-ext')
-				};
-			},
-			onChange: function (fn) { sw.on('slideChange', fn); },
-			play: function () {
-				clearInterval(timer);
-				var self = this;
-				timer = setInterval(function () { self.next(); }, ms);
-			},
-			stop: function () { clearInterval(timer); }
-		};
+			item: function (i) { return itemFrom(slides[i]); },
+			onChange: function (fn) { sw.on('slideChange', fn); }
+		});
 	}
 
 	/* ---------- Flipbook (StPageFlip) ---------- */
 	function flipDriver(root) {
 		var book = root.querySelector('[data-book]');
 		var pages = book.querySelectorAll('.isl__page');
-		var ms = parseInt(root.getAttribute('data-autoplay'), 10) || 4000;
 		var pf = new St.PageFlip(book, {
 			width: 420,
 			height: 456,
 			size: 'stretch',
-			minWidth: 180,
+			minWidth: 160,
 			maxWidth: 520,
-			minHeight: 196,
+			minHeight: 174,
 			maxHeight: 565,
-			showCover: true,
+			showCover: false,
 			usePortrait: true,
-			maxShadowOpacity: 0.35,
+			maxShadowOpacity: 0.3,
 			mobileScrollSupport: true,
-			flippingTime: reduceMotion ? 1 : 900
+			flippingTime: reduceMotion ? 1 : 850
 		});
 		pf.loadFromHTML(pages);
 		var listeners = [];
-		pf.on('flip', function () { listeners.forEach(function (fn) { fn(); }); });
-		var timer = null;
-		return {
+		var fire = function () { listeners.forEach(function (fn) { fn(); }); };
+		pf.on('flip', fire);
+		return intervalPlayer({
 			count: pages.length,
 			index: function () { return pf.getCurrentPageIndex(); },
 			go: function (i) { pf.flip(i); },
 			next: function () {
-				if (pf.getCurrentPageIndex() >= pages.length - (pf.getOrientation() === 'portrait' ? 1 : 2)) { pf.turnToPage(0); listeners.forEach(function (fn) { fn(); }); } else { pf.flipNext(); }
+				var last = pages.length - (pf.getOrientation() === 'portrait' ? 1 : 2);
+				if (pf.getCurrentPageIndex() >= last) { pf.turnToPage(0); fire(); } else { pf.flipNext(); }
 			},
 			prev: function () { pf.flipPrev(); },
-			item: function (i) {
-				var p = pages[i];
-				return p ? {
-					vol: parseInt(p.getAttribute('data-vol'), 10),
-					href: p.getAttribute('data-link'),
-					embed: p.getAttribute('data-embed'),
-					ext: p.getAttribute('data-ext')
-				} : null;
-			},
-			onChange: function (fn) { listeners.push(fn); },
-			play: function () {
-				clearInterval(timer);
-				var self = this;
-				timer = setInterval(function () { self.next(); }, ms + 600);
-			},
-			stop: function () { clearInterval(timer); }
-		};
-	}
-
-	/* ---------- Filmstrip (pure CSS marquee) ---------- */
-	function initFilm(root) {
-		var track = root.querySelector('[data-film-track]');
-		var btn = root.querySelector('[data-film-toggle]');
-		var label = root.querySelector('[data-film-label]');
-		function setDuration() {
-			var w = track.scrollWidth / 2;
-			track.style.setProperty('--film-duration', Math.max(30, Math.round(w / 45)) + 's');
-		}
-		setDuration();
-		window.addEventListener('resize', setDuration);
-		if (reduceMotion) { root.classList.add('is-paused'); }
-		if (btn) {
-			if (reduceMotion) { btn.setAttribute('aria-pressed', 'true'); label.textContent = '재생'; }
-			btn.addEventListener('click', function () {
-				var paused = root.classList.toggle('is-paused');
-				btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-				label.textContent = paused ? '재생' : '일시정지';
-				btn.querySelector('svg').outerHTML = paused
-					? '<svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
-					: '<svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
-			});
-		}
+			item: function (i) { return itemFrom(pages[i]); },
+			onChange: function (fn) { listeners.push(fn); }
+		});
 	}
 
 	function init(root) {
+		if (!root || root.classList.contains('is-ready') || root.closest('[hidden]')) { return; }
 		var style = root.getAttribute('data-style');
 		try {
-			if (style === 'filmstrip') { initFilm(root); return; }
-			var driver = null;
+			var driver;
 			if (style === 'flipbook') {
 				if (typeof St === 'undefined') { return; }
 				driver = flipDriver(root);
@@ -281,13 +249,15 @@
 				if (typeof Swiper === 'undefined') { return; }
 				driver = swiperDriver(root, style);
 			}
-			bindBar(root, driver);
+			bindTools(root, driver);
 			root.classList.add('is-ready');
 		} catch (err) {
 			root.classList.add('is-fallback');
 			if (window.console) { console.error(err); }
 		}
 	}
+
+	window.NJSlider = { init: init };
 
 	function boot() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-isl]'), init);

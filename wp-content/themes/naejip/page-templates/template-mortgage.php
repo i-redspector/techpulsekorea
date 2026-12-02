@@ -9,7 +9,7 @@ get_header();
 the_post();
 ?>
 <main id="main">
-	<?php nj_page_header( 'Mortgage calculator', get_the_title(), wp_strip_all_tags( get_the_content() ) ); ?>
+	<?php nj_page_header( '계산기', get_the_title(), wp_strip_all_tags( get_the_content() ) ); ?>
 	<section class="wrap section--flush mc" data-mc>
 		<form class="mc__form" data-mc-form onsubmit="return false">
 			<div class="field">
@@ -77,7 +77,7 @@ the_post();
 				<div class="table-scroll"><table><thead><tr><th>년차</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody data-mc-table></tbody></table></div>
 			</details>
 			<p class="mc__note">* 참고용 추정치입니다. 정확한 금액은 대출 기관 및 슈나이더 팀과 상담해 주세요.</p>
-			<a class="btn btn--solid" href="<?php echo esc_url( add_query_arg( 'type', 'mortgage', nj_contact_url() ) ); ?>">모기지 상담 받기 <?php nj_the_icon( 'arrow', 16 ); ?></a>
+			<a class="btn btn--primary" href="<?php echo esc_url( add_query_arg( 'type', 'mortgage', nj_contact_url() ) ); ?>">모기지 상담 받기 <?php nj_the_icon( 'arrow', 16 ); ?></a>
 		</div>
 	</section>
 </main>

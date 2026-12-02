@@ -35,6 +35,10 @@ function nj_icon( $name, $size = 18 ) {
 		'calc'     => '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
 		'external' => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
 		'check'    => '<path d="M5 12l5 5 9-10"/>',
+		'calendar' => '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+		'clock'    => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+		'grid'     => '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+		'sort'     => '<path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/>',
 	);
 	if ( ! isset( $paths[ $name ] ) ) {
 		return '';
@@ -135,26 +139,31 @@ function nj_primary_term( $post_id = 0 ) {
 }
 
 /**
- * Page header block.
+ * Page header: rounded tinted banner with breadcrumb.
  *
- * @param string $kicker Small label.
+ * @param string $kicker Eyebrow text.
  * @param string $title  Title.
  * @param string $desc   Description.
- * @param string $side   Right label.
+ * @param string $side   Optional small note on the right (e.g. a count).
  */
 function nj_page_header( $kicker, $title, $desc = '', $side = '' ) {
 	?>
-	<header class="ph">
+	<header class="pagehead">
 		<div class="wrap">
-			<div class="ph__top">
-				<p class="label"><?php echo esc_html( $kicker ); ?></p>
-				<p class="label label--muted"><?php echo esc_html( $side ? $side : get_bloginfo( 'name' ) ); ?></p>
-			</div>
-			<div class="rule rule--double"></div>
-			<div class="ph__main">
-				<h1 class="ph__title"><?php echo esc_html( $title ); ?></h1>
+			<div class="pagehead__box">
+				<nav class="pagehead__crumbs" aria-label="위치">
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>">홈</a>
+					<span aria-hidden="true">›</span>
+					<span><?php echo esc_html( $kicker ); ?></span>
+				</nav>
+				<div class="pagehead__row">
+					<h1 class="pagehead__title"><?php echo esc_html( $title ); ?></h1>
+					<?php if ( $side ) : ?>
+						<p class="pagehead__side num"><?php echo esc_html( $side ); ?></p>
+					<?php endif; ?>
+				</div>
 				<?php if ( $desc ) : ?>
-					<p class="lead ph__desc"><?php echo wp_kses_post( $desc ); ?></p>
+					<p class="pagehead__desc"><?php echo wp_kses_post( $desc ); ?></p>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -166,43 +175,43 @@ function nj_page_header( $kicker, $title, $desc = '', $side = '' ) {
  * Post card.
  *
  * @param WP_Post|int $post    Post.
- * @param string      $variant grid|lead|row.
+ * @param string      $variant grid|feature|mini.
  */
 function nj_post_card( $post, $variant = 'grid' ) {
 	$post = get_post( $post );
 	$term = nj_primary_term( $post->ID );
 	$img  = get_the_post_thumbnail(
 		$post,
-		'nj-card',
+		'mini' === $variant ? 'thumbnail' : 'nj-card',
 		array(
 			'loading' => 'lazy',
 			'alt'     => '',
 		)
 	);
 	?>
-	<article class="pc pc--<?php echo esc_attr( $variant ); ?>">
-		<a class="pc__a" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
-			<div class="pc__media">
+	<article class="card card--<?php echo esc_attr( $variant ); ?>">
+		<a class="card__a" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
+			<div class="card__media">
 				<?php
 				if ( $img ) {
 					echo $img; // phpcs:ignore WordPress.Security.EscapeOutput
 				} else {
-					echo '<span class="pc__ph">' . esc_html( $term ? $term->name : get_bloginfo( 'name' ) ) . '</span>';
+					echo '<span class="card__ph">' . nj_icon( 'book', 28 ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput
 				}
 				?>
 			</div>
-			<div class="pc__body">
-				<p class="pc__meta label">
-					<?php if ( $term ) : ?>
-						<span><?php echo esc_html( $term->name ); ?></span>
+			<div class="card__body">
+				<p class="card__meta">
+					<?php if ( $term && 'mini' !== $variant ) : ?>
+						<span class="pill"><?php echo esc_html( $term->name ); ?></span>
 					<?php endif; ?>
-					<time datetime="<?php echo esc_attr( get_the_date( 'c', $post ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d', $post ) ); ?></time>
+					<time class="num" datetime="<?php echo esc_attr( get_the_date( 'c', $post ) ); ?>"><?php echo esc_html( get_the_date( 'Y.m.d', $post ) ); ?></time>
 				</p>
-				<h3 class="pc__title"><?php echo esc_html( get_the_title( $post ) ); ?></h3>
-				<?php if ( 'row' !== $variant ) : ?>
-					<p class="pc__ex"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post ) ), 'lead' === $variant ? 38 : 26, '…' ) ); ?></p>
+				<h3 class="card__title"><?php echo esc_html( get_the_title( $post ) ); ?></h3>
+				<?php if ( 'mini' !== $variant ) : ?>
+					<p class="card__ex"><?php echo esc_html( wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post ) ), 'feature' === $variant ? 42 : 24, '…' ) ); ?></p>
+					<span class="card__more">읽어보기 <?php nj_the_icon( 'arrow', 15 ); ?></span>
 				<?php endif; ?>
-				<span class="pc__more">자세히 읽기 <?php nj_the_icon( 'arrow', 15 ); ?></span>
 			</div>
 		</a>
 	</article>
@@ -210,7 +219,7 @@ function nj_post_card( $post, $variant = 'grid' ) {
 }
 
 /**
- * Agent card.
+ * Agent card (round photo, icon actions).
  *
  * @param WP_Post $agent Agent post.
  */
@@ -220,9 +229,10 @@ function nj_agent_card( $agent ) {
 	$phone = get_post_meta( $agent->ID, '_nj_phone', true );
 	$email = get_post_meta( $agent->ID, '_nj_email', true );
 	$name  = get_the_title( $agent );
+	$init  = strtoupper( substr( preg_replace( '/[^A-Za-z]/', '', $name ), 0, 1 ) );
 	?>
-	<article class="ag">
-		<div class="ag__photo">
+	<article class="agent">
+		<div class="agent__photo">
 			<?php
 			if ( has_post_thumbnail( $agent ) ) {
 				echo get_the_post_thumbnail(
@@ -234,33 +244,27 @@ function nj_agent_card( $agent ) {
 					)
 				);
 			} else {
-				echo '<div class="ag__nophoto">';
-				nj_logo( 'brand', 'span' );
-				echo '<span class="label label--muted">사진 준비 중</span></div>';
+				echo '<span class="agent__initial" aria-hidden="true">' . esc_html( $ko ? mb_substr( $ko, 0, 1 ) : $init ) . '</span>';
 			}
 			?>
 		</div>
-		<div class="ag__body">
-			<h3 class="ag__name">
-				<?php if ( $ko ) : ?>
-					<span class="ag__ko"><?php echo esc_html( $ko ); ?></span>
+		<h3 class="agent__name"><?php echo esc_html( $ko ? $ko : $name ); ?></h3>
+		<?php if ( $ko ) : ?>
+			<p class="agent__en"><?php echo esc_html( $name ); ?></p>
+		<?php endif; ?>
+		<?php if ( $role ) : ?>
+			<p class="agent__role"><?php echo esc_html( $role ); ?></p>
+		<?php endif; ?>
+		<?php if ( $phone || $email ) : ?>
+			<div class="agent__actions">
+				<?php if ( $phone ) : ?>
+					<a class="agent__btn" href="<?php echo esc_attr( nj_tel( $phone ) ); ?>" aria-label="<?php echo esc_attr( $name . ' 전화 ' . $phone ); ?>"><?php nj_the_icon( 'phone', 16 ); ?><span class="num"><?php echo esc_html( $phone ); ?></span></a>
 				<?php endif; ?>
-				<span class="ag__en"><?php echo esc_html( $name ); ?></span>
-			</h3>
-			<?php if ( $role ) : ?>
-				<p class="label ag__role"><?php echo esc_html( $role ); ?></p>
-			<?php endif; ?>
-			<?php if ( $phone || $email ) : ?>
-				<ul class="ag__links">
-					<?php if ( $phone ) : ?>
-						<li><a href="<?php echo esc_attr( nj_tel( $phone ) ); ?>" aria-label="<?php echo esc_attr( $name . ' 전화 ' . $phone ); ?>"><?php nj_the_icon( 'phone', 15 ); ?><span class="num"><?php echo esc_html( $phone ); ?></span></a></li>
-					<?php endif; ?>
-					<?php if ( $email ) : ?>
-						<li><a href="mailto:<?php echo esc_attr( $email ); ?>" aria-label="<?php echo esc_attr( $name . ' 이메일' ); ?>"><?php nj_the_icon( 'mail', 15 ); ?><span>이메일</span></a></li>
-					<?php endif; ?>
-				</ul>
-			<?php endif; ?>
-		</div>
+				<?php if ( $email ) : ?>
+					<a class="agent__btn agent__btn--icon" href="mailto:<?php echo esc_attr( $email ); ?>" aria-label="<?php echo esc_attr( $name . ' 이메일 보내기' ); ?>"><?php nj_the_icon( 'mail', 16 ); ?></a>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 	</article>
 	<?php
 }
@@ -288,11 +292,11 @@ function nj_column_tabs() {
 	$posts_page = (int) get_option( 'page_for_posts' );
 	$all_url    = $posts_page ? get_permalink( $posts_page ) : home_url( '/' );
 	$current    = is_category() ? get_queried_object_id() : 0;
-	echo '<nav class="tabs" aria-label="칼럼 분류"><ul>';
-	printf( '<li><a class="tab" href="%s"%s>전체</a></li>', esc_url( $all_url ), $current ? '' : ' aria-current="page"' );
+	echo '<nav class="seg-tabs" aria-label="칼럼 분류"><ul>';
+	printf( '<li><a class="seg-tab" href="%s"%s>전체</a></li>', esc_url( $all_url ), $current ? '' : ' aria-current="page"' );
 	foreach ( nj_column_terms() as $t ) {
 		printf(
-			'<li><a class="tab" href="%s"%s>%s</a></li>',
+			'<li><a class="seg-tab" href="%s"%s>%s</a></li>',
 			esc_url( get_term_link( $t ) ),
 			$current === $t->term_id ? ' aria-current="page"' : '',
 			esc_html( $t->name )
@@ -322,7 +326,7 @@ function nj_contact_form( $context = 'page' ) {
 	?>
 	<form class="cform" id="contact-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
 		<?php if ( $sent ) : ?>
-			<div class="cform__ok" role="status"><?php nj_the_icon( 'check', 22 ); ?><div><strong>문의가 접수되었습니다.</strong><br>담당 에이전트가 빠르게 연락드리겠습니다. 감사합니다!</div></div>
+			<div class="cform__ok" role="status"><?php nj_the_icon( 'check', 22 ); ?><div><strong>상담 요청을 받았습니다.</strong><br>확인 후 담당 에이전트가 곧 연락드리겠습니다.</div></div>
 		<?php elseif ( $err && isset( $msgs[ $err ] ) ) : ?>
 			<div class="cform__err" role="alert"><?php echo esc_html( $msgs[ $err ] ); ?></div>
 		<?php endif; ?>
@@ -357,7 +361,7 @@ function nj_contact_form( $context = 'page' ) {
 			</p>
 		</div>
 		<div class="cform__foot">
-			<button class="btn btn--solid" type="submit">보내기 <?php nj_the_icon( 'arrow', 16 ); ?></button>
+			<button class="btn btn--primary" type="submit">상담 요청 보내기 <?php nj_the_icon( 'arrow', 16 ); ?></button>
 			<p class="cform__note">* 이름과 전화 또는 이메일 중 하나는 필수입니다. 입력하신 정보는 상담 목적으로만 사용됩니다.</p>
 		</div>
 	</form>
@@ -380,11 +384,11 @@ function nj_contact_url() {
  * @param array $args Args.
  */
 function nj_menu_fallback( $args ) {
-	$items = array( home_url( '/newspaper/' ) => '소식지' );
+	$items = array( home_url( '/newspaper/' ) => '내집장만' );
 	foreach ( nj_column_terms() as $t ) {
 		$items[ get_term_link( $t ) ] = $t->name;
 	}
-	foreach ( array( 'agents' => '에이전트', 'mortgage-calculator' => '모기지 계산기' ) as $slug => $label ) {
+	foreach ( array( 'agents' => '우리 팀', 'mortgage-calculator' => '모기지 계산기' ) as $slug => $label ) {
 		$p = get_page_by_path( $slug );
 		if ( $p ) {
 			$items[ get_permalink( $p ) ] = $label;

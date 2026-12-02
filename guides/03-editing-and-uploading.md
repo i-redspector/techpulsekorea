@@ -4,9 +4,9 @@ Everything is managed from **https://techpulsekorea.com/wp-admin**. The left men
 
 | Menu | What it is |
 |---|---|
-| **내집장만 소식지** | Newspaper issues. They feed the home-page slideshow and the *지난 호 전체 보기* archive. |
+| **내집장만 소식지** | Newspaper issues. They feed the home-page slideshow and the *소식지 보관함* (archive) page. |
 | **Posts** | Columns: 부동산 세미나 / 부동산 생생 정보 / 내집관리 |
-| **에이전트 (Agents)** | Team members shown on the home page and the *에이전트* page |
+| **에이전트 (Agents)** | Team members shown on the home page and the *우리 팀* page |
 | **상담 문의 (Inquiries)** | Every contact-form message (a red badge shows new ones) |
 
 ---
@@ -23,7 +23,7 @@ Everything is managed from **https://techpulsekorea.com/wp-admin**. The left men
 5. Title: leave it empty and it becomes "내집장만 VOL. 97" automatically.
 6. Click **Publish**.
 
-Done. The new issue is now first in the home-page slideshow with the **최신호** badge, the masthead shows "VOL. 97", and the issue count in *About* goes up by one. Visitors can click it to read inside your website.
+Done. The new issue is now first in the home-page slideshow with the **NEW** label, the hero shows 97 as the latest issue, and the issue counts update automatically. Visitors can click it to read inside your website.
 
 **Edit or remove an issue:** 내집장만 소식지 → 전체 호. Hover the row, then **Edit** or **Trash**.
 
@@ -37,7 +37,7 @@ Done. The new issue is now first in the home-page slideshow with the **최신호
 4. Right sidebar → **Featured image**: this image appears on the cards and at the top of the article.
 5. **Publish**.
 
-The newest post in each category automatically becomes the large card in that column on the home page, and the next three are listed under it.
+On the home page, the *소식 & 칼럼* section has one tab per category. The newest post in each category becomes the large card, and the next four are listed beside it.
 
 *Tips*
 - To schedule a post: click *Publish → Immediately* and choose a future date.
@@ -55,7 +55,7 @@ The newest post in each category automatically becomes the large card in that co
 5. **Page Attributes → Order**: lower numbers appear first (1 = first).
 6. **Publish**.
 
-The agent count in *About* updates automatically.
+The agent count on the home page updates automatically.
 
 ---
 
@@ -72,11 +72,11 @@ The agent count in *About* updates automatically.
 | Section | You can change |
 |---|---|
 | 연락처 | phone, email, address, Facebook link, top-bar text, inquiry email |
-| 내집장만 슬라이드쇼 | slideshow style (A–E), autoplay speed, masthead title and lines |
-| 홈 화면 섹션 | Buy/Sell photos, About text, years in business, show/hide Agents and Contact sections, footer headline |
+| 내집장만 슬라이드쇼 | slideshow style (4 choices), autoplay speed, hero title and text |
+| 홈 화면 섹션 | Buy/Sell photos, team-intro text, years in business, show/hide Agents and Contact sections, consult-banner text |
 | 브랜드 색상 | the single site color (all shades are generated from it) |
 
-To compare the five slideshow styles, open the **슬라이드쇼 샘플** page, or add `?slider=cards` (or `reader`, `filmstrip`, `flipbook`, `coverflow`) to the home address, e.g. `techpulsekorea.com/?slider=flipbook`.
+To compare the four slideshow styles, open the **슬라이드쇼 스타일 비교** page, or add `?slider=flipbook` (or `coverflow`, `cards`, `rack`) to the home address, e.g. `techpulsekorea.com/?slider=flipbook`.
 
 **Logo:** Appearance → Customize → *Site Identity* → **Logo**. Upload an image to replace the text logo (the blue "THE SCHNEIDER TEAM" box is used if no logo is set).
 
@@ -92,7 +92,7 @@ Add pages, categories or custom links from the left panel, drag to reorder, and 
 
 ---
 
-## 7. Edit a page (Agents, Contact, Mortgage calculator…)
+## 7. Edit a page (우리 팀, 상담 예약, 모기지 계산기…)
 
 **Pages → All Pages → Edit**. The page text is the introduction shown under the title. The layout is selected in the sidebar under **Template** (e.g. *상담 문의 (Contact)*). Don't change the template unless you mean to.
 
