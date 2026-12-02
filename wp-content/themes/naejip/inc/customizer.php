@@ -215,7 +215,7 @@ add_action(
 		$add( 'nj_home', 'about_title', '팀 소개 제목 (About headline)' );
 		$add( 'nj_home', 'about_lead', 'About 본문 1', 'textarea' );
 		$add( 'nj_home', 'about_text', 'About 본문 2', 'textarea' );
-		$add( 'nj_home', 'years', '업력 (Years in business)', 'number' );
+		$add( 'nj_home', 'years', '업력 (연수)', 'number' );
 		$add( 'nj_home', 'show_agents', '홈에 에이전트 섹션 표시', 'checkbox' );
 		$add( 'nj_home', 'show_contact', '홈에 상담 문의 섹션 표시', 'checkbox' );
 		$add( 'nj_home', 'cta_title', '하단 상담 배너 문구 (Footer banner)', 'textarea' );

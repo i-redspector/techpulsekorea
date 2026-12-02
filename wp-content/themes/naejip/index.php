@@ -1,6 +1,6 @@
 <?php
 /**
- * Posts listing (소식과 칼럼), category archives, search and fallback.
+ * Posts listing (부동산 칼럼), category archives, search and fallback.
  *
  * @package naejip
  */
